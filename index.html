@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unknown Company - Data Analytics Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #2563eb;
+      --primary-light: #2563eb22;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #22c55e;
+      --warning: #f59e0b;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .header-icon { font-size: 1.75rem; }
+    .header-title { font-size: 1.25rem; font-weight: 700; }
+    .header-subtitle { font-size: 0.75rem; opacity: 0.85; }
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      background: rgba(255,255,255,0.15);
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Layout */
+    .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary)cc 100%);
+      color: white;
+      border-radius: 12px;
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2rem;
+      align-items: center;
+    }
+    .hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .hero p { opacity: 0.9; font-size: 1rem; line-height: 1.6; }
+    .hero-badge {
+      background: rgba(255,255,255,0.2);
+      border: 2px solid rgba(255,255,255,0.4);
+      border-radius: 50%;
+      width: 100px;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+    }
+
+    /* Feature Cards */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .feature-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 500;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .feature-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .feature-icon {
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card-body { padding: 1.5rem; }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: block;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Requirements List */
+    .req-list { list-style: none; }
+    .req-list li {
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+    .req-list li:last-child { border-bottom: none; }
+    .req-list li::before {
+      content: '✓';
+      color: var(--success);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Chart Placeholder */
+    .chart-area {
+      background: var(--primary-light);
+      border-radius: 8px;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 0.5rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 80px;
+      margin-bottom: 0.5rem;
+    }
+    .chart-bar {
+      width: 20px;
+      background: var(--primary);
+      border-radius: 3px 3px 0 0;
+      opacity: 0.7;
+      transition: opacity 0.3s;
+    }
+    .chart-bar:hover { opacity: 1; }
+
+    /* Activity Feed */
+    .activity-item {
+      display: flex;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      flex-shrink: 0;
+      margin-top: 5px;
+    }
+    .activity-time { color: var(--text-muted); font-size: 0.75rem; }
+
+    /* Badge */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-info { background: var(--primary-light); color: var(--primary); }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+    footer strong { color: var(--primary); }
+
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-badge { display: none; }
+      .main-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-brand">
+    <span class="header-icon">📊</span>
+    <div>
+      <div class="header-title">Unknown Company - Data Analytics Dashboard</div>
+      <div class="header-subtitle">Interactive Analytics Platform</div>
+    </div>
+  </div>
+  <div class="header-status">
+    <div class="status-dot"></div>
+    System Online
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="hero">
+    <div>
+      <h1>Unknown Company - Data Analytics Dashboard</h1>
+      <p>
+        Built for <strong>Unknown Company</strong> — Software Engineer.<br>
+        {&quot;version&quot;:1,&quot;status&quot;:&quot;ok&quot;,&quot;message&quot;:&quot;success&quot;,&quot;data&quot;:{&quot;result&quot;:&quot;[\n\n👉 Hiring for a Remote position?\n\nand post a job on the 🏆 #1 Remote Jobs board.](https://remoteok.com/hire-remotely?discount_co
+      </p>
+    </div>
+    <div class="hero-badge">📊</div>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card"><span class="feature-icon">✓</span>Real-time Metrics</div>
+            <div class="feature-card"><span class="feature-icon">✓</span>Data Visualization</div>
+            <div class="feature-card"><span class="feature-icon">✓</span>Custom Reports</div>
+            <div class="feature-card"><span class="feature-icon">✓</span>Export Tools</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-value" id="stat1">—</span>
+      <div class="stat-label">Active Sessions</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value" id="stat2">—</span>
+      <div class="stat-label">Processed Today</div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value" id="stat3">—</span>
+      <div class="stat-label">System Uptime</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+
+    <div>
+      
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📈 Analytics Overview</div>
+        <span class="badge badge-success">Live</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-area">
+          <div class="chart-bars">
+            <div class="chart-bar" style="height:65%"></div><div class="chart-bar" style="height:80%"></div><div class="chart-bar" style="height:45%"></div><div class="chart-bar" style="height:90%"></div><div class="chart-bar" style="height:70%"></div><div class="chart-bar" style="height:85%"></div><div class="chart-bar" style="height:60%"></div><div class="chart-bar" style="height:95%"></div><div class="chart-bar" style="height:75%"></div><div class="chart-bar" style="height:88%"></div>
+          </div>
+          <div>Monthly Performance Metrics</div>
+        </div>
+        <div style="margin-top:1rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div style="text-align:center;padding:1rem;background:var(--bg);border-radius:8px;">
+            <div style="font-size:1.5rem;font-weight:700;color:var(--primary)" id="kpi1">—</div>
+            <div style="font-size:0.8rem;color:var(--text-muted)">Conversion Rate</div>
+          </div>
+          <div style="text-align:center;padding:1rem;background:var(--bg);border-radius:8px;">
+            <div style="font-size:1.5rem;font-weight:700;color:var(--primary)" id="kpi2">—</div>
+            <div style="font-size:0.8rem;color:var(--text-muted)">Avg. Response Time</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      setInterval(() => {
+        const kpi1 = document.getElementById('kpi1');
+        const kpi2 = document.getElementById('kpi2');
+        if (kpi1) kpi1.textContent = (Math.random() * 10 + 2).toFixed(1) + '%';
+        if (kpi2) kpi2.textContent = (Math.random() * 50 + 120).toFixed(0) + 'ms';
+      }, 3000);
+      const kpi1 = document.getElementById('kpi1');
+      const kpi2 = document.getElementById('kpi2');
+      if (kpi1) kpi1.textContent = '4.7%';
+      if (kpi2) kpi2.textContent = '143ms';
+    </script>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:1.5rem;">
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 Job Requirements</div>
+          <span class="badge badge-info">1 items</span>
+        </div>
+        <div class="card-body">
+          <ul class="req-list">
+            <li>See job description for full requirements</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚡ Recent Activity</div>
+        </div>
+        <div class="card-body" id="activity-feed">
+          <div class="activity-item">
+            <div class="activity-dot"></div>
+            <div>
+              <div>System initialized</div>
+              <div class="activity-time">Just now</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot"></div>
+            <div>
+              <div>Application deployed</div>
+              <div class="activity-time">1 min ago</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot"></div>
+            <div>
+              <div>Health check passed</div>
+              <div class="activity-time">2 min ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>
+    Powered by <strong>Unknown Company</strong> &mdash; Software Engineer Application Platform &mdash;
+    Built with the Job Pipeline System
+  </p>
+</footer>
+
+<script>
+  // Simulate live stats
+  function randomBetween(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function updateStats() {
+    document.getElementById('stat1').textContent = randomBetween(12, 48);
+    document.getElementById('stat2').textContent = randomBetween(240, 1200).toLocaleString();
+    const uptime = randomBetween(9900, 9999) / 100;
+    document.getElementById('stat3').textContent = uptime.toFixed(2) + '%';
+  }
+
+  updateStats();
+  setInterval(updateStats, 5000);
+
+  // Activity feed updates
+  const activities = [
+    'New user logged in',
+    'Data sync completed',
+    'Report generated',
+    'Config updated',
+    'Backup completed',
+    'Cache refreshed',
+    'Alert resolved',
+    'Metrics exported',
+  ];
+
+  function addActivity() {
+    const feed = document.getElementById('activity-feed');
+    const item = document.createElement('div');
+    item.className = 'activity-item';
+    item.style.opacity = '0';
+    item.style.transition = 'opacity 0.5s';
+    item.innerHTML = `
+      <div class="activity-dot"></div>
+      <div>
+        <div>${activities[Math.floor(Math.random() * activities.length)]}</div>
+        <div class="activity-time">Just now</div>
+      </div>
+    `;
+    feed.insertBefore(item, feed.firstChild);
+    setTimeout(() => item.style.opacity = '1', 10);
+
+    // Keep only 5 items
+    while (feed.children.length > 5) {
+      feed.removeChild(feed.lastChild);
+    }
+  }
+
+  setInterval(addActivity, 8000);
+</script>
+
+</body>
+</html>
